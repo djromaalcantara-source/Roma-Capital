@@ -13,6 +13,7 @@ import {
   Wallet,
   WifiOff,
 } from 'lucide-react';
+import { AccessDeniedGate } from './components/AccessDeniedGate';
 import { AuthGate } from './components/AuthGate';
 import { BrandLogo } from './components/BrandLogo';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -20,6 +21,7 @@ import { NewEntryModal } from './components/NewEntryModal';
 import { OccurrenceModal } from './components/OccurrenceModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RecurringModal } from './components/RecurringModal';
+import { checkUserAuthorized } from './lib/access';
 import {
   formatMonthLabel,
   getCurrentMonthFortaleza,
@@ -60,6 +62,7 @@ import {
 function RomaCapitalShell() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [isAuthorized, setIsAuthorized] = useState(false);
   const [initializingSeed, setInitializingSeed] = useState(false);
 
   const today = useMemo(() => getTodayFortaleza(), []);
@@ -121,11 +124,25 @@ function RomaCapitalShell() {
       if (nextUser) {
         setInitializingSeed(true);
         try {
-          await ensureUserInitialized(nextUser);
+          const allowed = await checkUserAuthorized(nextUser);
+          setIsAuthorized(allowed);
+          if (allowed) {
+            await ensureUserInitialized(nextUser);
+          } else {
+            setProfile(null);
+            setAccounts([]);
+            setCards([]);
+            setSources([]);
+            setCategories([]);
+            setGoals([]);
+            setRecurrings([]);
+            setTransactions([]);
+          }
         } finally {
           setInitializingSeed(false);
         }
       } else {
+        setIsAuthorized(false);
         setProfile(null);
         setAccounts([]);
         setCards([]);
@@ -140,10 +157,10 @@ function RomaCapitalShell() {
     return unsub;
   }, []);
 
-  // Attach user-scoped real-time listeners once auth is ready & seeded
+  // Attach user-scoped real-time listeners once auth is ready, authorized & seeded
   const uid = user?.uid;
   useEffect(() => {
-    if (!authReady || !uid || initializingSeed) return;
+    if (!authReady || !uid || !isAuthorized || initializingSeed) return;
 
     const unsubs: Array<() => void> = [];
 
@@ -196,7 +213,7 @@ function RomaCapitalShell() {
     return () => {
       for (const u of unsubs) u();
     };
-  }, [authReady, uid, initializingSeed]);
+  }, [authReady, uid, isAuthorized, initializingSeed]);
 
   const dataSnapshot: AppDataSnapshot = useMemo(
     () => ({
@@ -248,6 +265,10 @@ function RomaCapitalShell() {
 
   if (!user) {
     return <AuthGate />;
+  }
+
+  if (!isAuthorized) {
+    return <AccessDeniedGate email={user.email} />;
   }
 
   const navItems: Array<{ id: AppTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [

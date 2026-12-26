@@ -1,5 +1,29 @@
 {
   "entities": {
+    "AllowedUser": {
+      "title": "AllowedUser",
+      "description": "Google email allowlisted by the owner to access Roma Capital.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
     "UserProfile": {
       "title": "UserProfile",
       "description": "Private profile and initialization state for a Roma Capital user.",
@@ -478,6 +502,10 @@
     }
   },
   "firestore": {
+    "/allowed_users/{emailId}": {
+      "schema": { "$ref": "AllowedUser" },
+      "description": "Owner-managed email allowlist controlling who can access Roma Capital."
+    },
     "/users/{userId}": {
       "schema": { "$ref": "UserProfile" },
       "description": "Authenticated user root document containing PII email restricted strictly to owner."

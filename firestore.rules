@@ -27,8 +27,35 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAdmin() {
+      return isVerified() && request.auth.token.email.lower() == 'djromaalcantara@gmail.com';
+    }
+
+    function isAuthorized() {
+      return isAdmin() || (
+        isVerified()
+        && exists(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower()))
+      );
+    }
+
     function isOwner(userId) {
-      return isVerified() && request.auth.uid == userId;
+      return isAuthorized() && request.auth.uid == userId;
+    }
+
+    function isValidEmailId(id) {
+      return id is string
+        && id.size() >= 3
+        && id.size() <= 254
+        && id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidAllowedUser(data, emailId) {
+      return data.email is string
+        && data.email == emailId
+        && isValidEmailId(data.email)
+        && data.addedBy is string
+        && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
     }
 
     function isValidId(id) {
@@ -237,6 +264,29 @@ service cloud.firestore {
         && data.isManual is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // /allowed_users/{emailId} (Owner-managed access allowlist)
+    // -------------------------------------------------------------------------
+    match /allowed_users/{emailId} {
+      allow get: if isValidEmailId(emailId) && (
+        isAdmin() || (isVerified() && request.auth.token.email.lower() == emailId)
+      );
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidEmailId(emailId)
+        && isValidAllowedUser(incoming(), emailId)
+        && incoming().keys().hasAll(['email', 'addedBy', 'createdAt'])
+        && incoming().keys().hasOnly(['email', 'addedBy', 'createdAt'])
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAdmin()
+        && isValidEmailId(emailId)
+        && emailId != 'djromaalcantara@gmail.com';
     }
 
     // -------------------------------------------------------------------------

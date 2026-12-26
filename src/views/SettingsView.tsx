@@ -1,7 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { signOut, type User } from 'firebase/auth';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { AlertTriangle, LogOut, RotateCcw } from 'lucide-react';
+import { AlertTriangle, LogOut, RotateCcw, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import {
+  grantUserAccess,
+  isOwnerEmail,
+  OWNER_EMAIL,
+  revokeUserAccess,
+  subscribeAllowedUsers,
+  type AllowedUserEntry,
+} from '../lib/access';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { resetValuesPreserveCatalogs } from '../lib/store';
 import { PWAInstallButton } from '../components/PWAInstallButton';
@@ -24,6 +32,48 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [confirmResetStep, setConfirmResetStep] = useState(false);
   const [resetText, setResetText] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const isAdmin = isOwnerEmail(user.email);
+  const [allowedUsers, setAllowedUsers] = useState<AllowedUserEntry[]>([]);
+  const [newAllowedEmail, setNewAllowedEmail] = useState('');
+  const [accessError, setAccessError] = useState('');
+  const [accessBusy, setAccessBusy] = useState(false);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const unsub = subscribeAllowedUsers(setAllowedUsers, () => {
+      setAccessError('Não foi possível carregar a lista de contas liberadas.');
+    });
+    return unsub;
+  }, [isAdmin]);
+
+  const handleGrantAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAccessError('');
+    setAccessBusy(true);
+    try {
+      await grantUserAccess(user.uid, newAllowedEmail);
+      setNewAllowedEmail('');
+      onToast('Acesso liberado para a conta Google informada.');
+    } catch (err) {
+      setAccessError(err instanceof Error ? err.message : 'Erro ao liberar acesso.');
+    } finally {
+      setAccessBusy(false);
+    }
+  };
+
+  const handleRevokeAccess = async (email: string) => {
+    setAccessError('');
+    setAccessBusy(true);
+    try {
+      await revokeUserAccess(email);
+      onToast(`Acesso revogado para ${email}.`);
+    } catch (err) {
+      setAccessError(err instanceof Error ? err.message : 'Erro ao revogar acesso.');
+    } finally {
+      setAccessBusy(false);
+    }
+  };
 
   const handleSaveStartMonth = async () => {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(startMonth)) return;
@@ -93,6 +143,80 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           Sair
         </button>
       </section>
+
+      {/* Access control (visible strictly to owner) */}
+      {isAdmin && (
+        <section className="rounded-2xl bg-[#111114] border border-[#FACC15]/25 p-5 space-y-4">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#FACC15] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="text-sm font-display font-bold text-white">Controle de acesso</h2>
+              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                Apenas sua conta principal e os e-mails Google liberados abaixo conseguem entrar no aplicativo e acessar o banco de dados.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={(e) => void handleGrantAccess(e)} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="email"
+              placeholder="Liberar outro e-mail Google..."
+              value={newAllowedEmail}
+              onChange={(e) => setNewAllowedEmail(e.target.value)}
+              required
+              className="flex-1 min-h-[42px] rounded-xl bg-[#17171C] border border-white/[0.1] px-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#FACC15] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={accessBusy}
+              className="min-h-[42px] px-4 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#EAB308] disabled:opacity-50 whitespace-nowrap shrink-0"
+            >
+              <UserPlus className="w-4 h-4" />
+              Liberar acesso
+            </button>
+          </form>
+
+          {accessError && (
+            <p className="text-xs text-[#F87171]">{accessError}</p>
+          )}
+
+          <div className="divide-y divide-white/[0.06] pt-1">
+            <div className="py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm text-white truncate">{OWNER_EMAIL}</p>
+                <p className="text-[11px] text-[#FACC15]">Administrador principal (fixo)</p>
+              </div>
+            </div>
+
+            {allowedUsers
+              .filter((entry) => entry.email !== OWNER_EMAIL)
+              .map((entry) => (
+                <div key={entry.email} className="py-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm text-zinc-200 truncate">{entry.email}</p>
+                    <p className="text-[11px] text-zinc-500">Acesso liberado</p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={accessBusy}
+                    onClick={() => void handleRevokeAccess(entry.email)}
+                    aria-label={`Revogar acesso de ${entry.email}`}
+                    className="min-h-[36px] px-3 rounded-lg border border-[#EF4444]/30 text-[#F87171] text-xs font-medium flex items-center gap-1.5 hover:bg-[#EF4444]/10 shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Revogar
+                  </button>
+                </div>
+              ))}
+
+            {allowedUsers.filter((entry) => entry.email !== OWNER_EMAIL).length === 0 && (
+              <p className="pt-3 text-xs text-zinc-500">
+                Nenhuma outra conta liberada. Somente você tem acesso no momento.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* PWA Install */}
       <section className="rounded-2xl bg-[#111114] border border-white/[0.08] p-5 space-y-3">
