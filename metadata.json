@@ -1,0 +1,6 @@
+{
+  "name": "Roma Capital",
+  "description": "Controle financeiro pessoal com lançamentos automáticos por data, cartões por fatura fechada, previsões completas e relatórios em PDF, CSV e Excel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

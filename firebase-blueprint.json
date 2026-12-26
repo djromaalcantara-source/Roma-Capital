@@ -1,0 +1,514 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile and initialization state for a Roma Capital user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "initialized": {
+          "type": "boolean"
+        },
+        "startMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "email", "initialized", "startMonth", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Bank account, wallet, or investment container.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "enum": ["corrente", "poupanca", "carteira", "investimento", "outro"]
+        },
+        "initialBalance": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "type", "initialBalance", "active", "createdAt", "updatedAt"]
+    },
+    "CreditCard": {
+      "title": "CreditCard",
+      "description": "Credit card tracked exclusively by monthly closing invoice total.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "limit": {
+          "type": "number"
+        },
+        "closingDay": {
+          "type": "integer"
+        },
+        "dueDay": {
+          "type": "integer"
+        },
+        "accountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "deactivatedFromMonth": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^$|^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "limit", "closingDay", "dueDay", "accountId", "active", "deactivatedFromMonth", "color", "createdAt", "updatedAt"]
+    },
+    "IncomeSource": {
+      "title": "IncomeSource",
+      "description": "Source of earnings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Expense category with optional monthly cap.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "monthlyCap": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "monthlyCap", "color", "active", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Optional financial goal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "targetAmount": {
+          "type": "number"
+        },
+        "currentAmount": {
+          "type": "number"
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "targetAmount", "currentAmount", "targetDate", "notes", "active", "createdAt", "updatedAt"]
+    },
+    "RecurringRule": {
+      "title": "RecurringRule",
+      "description": "Monthly recurring schedule for fixed income, known expense, variable expense, investment contribution, or credit card invoice.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["ganho_fixo", "gasto_fixo_conhecido", "gasto_fixo_variavel", "aporte_fixo", "fatura_cartao"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "hasAmount": {
+          "type": "boolean"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "hasEstimate": {
+          "type": "boolean"
+        },
+        "estimatedAmount": {
+          "type": "number"
+        },
+        "daysOfMonth": {
+          "type": "array"
+        },
+        "startMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "endMonth": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^$|^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "pausedFromMonth": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^$|^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "cardId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "hasAmount",
+        "amount",
+        "hasEstimate",
+        "estimatedAmount",
+        "daysOfMonth",
+        "startMonth",
+        "endMonth",
+        "paused",
+        "pausedFromMonth",
+        "categoryId",
+        "sourceId",
+        "accountId",
+        "cardId",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransactionEntry": {
+      "title": "TransactionEntry",
+      "description": "Persisted manual transaction, transfer, or deterministic override for a recurring/invoice occurrence.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ganho_fixo",
+            "gasto_fixo_conhecido",
+            "gasto_fixo_variavel",
+            "ganho_avulso",
+            "gasto_avulso",
+            "aporte_fixo",
+            "fatura_cartao",
+            "transferencia"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+        },
+        "dueMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "hasAmount": {
+          "type": "boolean"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "hasEstimate": {
+          "type": "boolean"
+        },
+        "estimatedAmount": {
+          "type": "number"
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "toAccountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "cardId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "recurringId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "occurrenceKey": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "closingDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "isManual": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "date",
+        "dueMonth",
+        "hasAmount",
+        "amount",
+        "hasEstimate",
+        "estimatedAmount",
+        "categoryId",
+        "sourceId",
+        "accountId",
+        "toAccountId",
+        "cardId",
+        "recurringId",
+        "occurrenceKey",
+        "closingDate",
+        "notes",
+        "deleted",
+        "isManual",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Authenticated user root document containing PII email restricted strictly to owner."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "Account" },
+      "description": "User-owned bank accounts and wallets."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "CreditCard" },
+      "description": "User-owned credit cards tracked by closing invoice."
+    },
+    "/users/{userId}/sources/{sourceId}": {
+      "schema": { "$ref": "IncomeSource" },
+      "description": "User-owned income sources."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "Category" },
+      "description": "User-owned expense categories and optional monthly caps."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "Goal" },
+      "description": "User-owned optional savings/financial goals."
+    },
+    "/users/{userId}/recurrings/{recurringId}": {
+      "schema": { "$ref": "RecurringRule" },
+      "description": "User-owned recurring schedules and automatic card invoice rules."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "TransactionEntry" },
+      "description": "User-owned manual transactions, transfers, and deterministic recurring/invoice overrides."
+    }
+  }
+}

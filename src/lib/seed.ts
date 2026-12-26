@@ -1,0 +1,237 @@
+import { DEFAULT_START_MONTH } from '../types';
+
+export const SEED_ACCOUNT = {
+  id: 'acc_principal',
+  name: 'Conta Principal',
+  type: 'corrente' as const,
+  initialBalance: 0,
+  active: true,
+};
+
+export const SEED_SOURCES = [
+  { id: 'src_escola', name: 'Escola' },
+  { id: 'src_mariscos', name: 'Mariscos Restô' },
+  { id: 'src_container', name: 'Container Grill' },
+  { id: 'src_musica', name: 'Música/Eventos' },
+  { id: 'src_investimentos', name: 'Investimentos' },
+  { id: 'src_outros', name: 'Outros' },
+];
+
+export const SEED_CATEGORIES = [
+  { id: 'cat_moradia', name: 'Moradia', color: '#F59E0B' },
+  { id: 'cat_alimentacao', name: 'Alimentação', color: '#FB923C' },
+  { id: 'cat_transporte', name: 'Transporte', color: '#FBBF24' },
+  { id: 'cat_saude', name: 'Saúde', color: '#EF4444' },
+  { id: 'cat_lazer', name: 'Lazer', color: '#EC4899' },
+  { id: 'cat_assinaturas', name: 'Assinaturas', color: '#EAB308' },
+  { id: 'cat_familia', name: 'Família', color: '#F97316' },
+  { id: 'cat_trabalho', name: 'Trabalho', color: '#A3A3A3' },
+  { id: 'cat_impostos', name: 'Impostos/Taxas', color: '#DC2626' },
+  { id: 'cat_cartoes', name: 'Cartões', color: '#FACC15' },
+  { id: 'cat_outros', name: 'Outros', color: '#71717A' },
+];
+
+export const SEED_CARDS = [
+  { id: 'card_nubank', name: 'Nubank', limit: 18300, closingDay: 13, dueDay: 20, color: '#A855F7' },
+  { id: 'card_santander', name: 'Santander', limit: 11830, closingDay: 14, dueDay: 21, color: '#EF4444' },
+  { id: 'card_mercadopago', name: 'MercadoPago', limit: 7300, closingDay: 29, dueDay: 4, color: '#38BDF8' },
+  { id: 'card_amazonbradesco', name: 'AmazonBradesco', limit: 6000, closingDay: 18, dueDay: 25, color: '#F59E0B' },
+];
+
+export const SEED_RECURRINGS = [
+  // Ganhos fixos (Total jan/2027 = R$ 7.046,45)
+  {
+    id: 'rec_salario_escola',
+    kind: 'ganho_fixo' as const,
+    title: 'Salário Escola',
+    hasAmount: true,
+    amount: 6046.45,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [1],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: '',
+    sourceId: 'src_escola',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_container_grill',
+    kind: 'ganho_fixo' as const,
+    title: 'Quinzena Container Grill',
+    hasAmount: true,
+    amount: 300,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [3, 18],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: '',
+    sourceId: 'src_container',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_mariscos',
+    kind: 'ganho_fixo' as const,
+    title: 'Quinzena Mariscos',
+    hasAmount: true,
+    amount: 200,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [6, 21],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: '',
+    sourceId: 'src_mariscos',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+
+  // Aporte fixo (Total jan/2027 = R$ 2.000,00)
+  {
+    id: 'rec_aporte_investimentos',
+    kind: 'aporte_fixo' as const,
+    title: 'Investimentos',
+    hasAmount: true,
+    amount: 2000,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [1],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: '',
+    sourceId: 'src_investimentos',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: 'Aporte mensal separado dos gastos de consumo.',
+  },
+
+  // Gastos fixos conhecidos (Total jan/2027 = R$ 1.027,74)
+  {
+    id: 'rec_fpp_escola',
+    kind: 'gasto_fixo_conhecido' as const,
+    title: 'FPP da Escola',
+    hasAmount: true,
+    amount: 30,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [1],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_trabalho',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_claro_fibra',
+    kind: 'gasto_fixo_conhecido' as const,
+    title: 'Claro Fibra',
+    hasAmount: true,
+    amount: 49.99,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [5],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_assinaturas',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_brandao_net',
+    kind: 'gasto_fixo_conhecido' as const,
+    title: 'Brandão Net',
+    hasAmount: true,
+    amount: 70,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [10],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_assinaturas',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_pensao_maria',
+    kind: 'gasto_fixo_conhecido' as const,
+    title: 'Pensão Maria Luiza',
+    hasAmount: true,
+    amount: 700,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [10],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_familia',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_academia_maria',
+    kind: 'gasto_fixo_conhecido' as const,
+    title: 'Academia Maria Luiza',
+    hasAmount: true,
+    amount: 91.7,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [10],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_saude',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+  {
+    id: 'rec_das_mei',
+    kind: 'gasto_fixo_conhecido' as const,
+    title: 'DAS MEI',
+    hasAmount: true,
+    amount: 86.05,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [20],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_impostos',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: '',
+  },
+
+  // Gasto fixo variável (nasce SEM valor, a informar)
+  {
+    id: 'rec_enel',
+    kind: 'gasto_fixo_variavel' as const,
+    title: 'Enel',
+    hasAmount: false,
+    amount: 0,
+    hasEstimate: false,
+    estimatedAmount: 0,
+    daysOfMonth: [20],
+    startMonth: DEFAULT_START_MONTH,
+    categoryId: 'cat_moradia',
+    sourceId: '',
+    accountId: 'acc_principal',
+    cardId: '',
+    notes: 'Conta de energia variável — informe o valor total mensal.',
+  },
+];
+
+export function buildCardInvoiceRecurringId(cardId: string): string {
+  return `card_inv_${cardId}`;
+}
+
+export function buildCardInvoiceOccurrenceId(cardId: string, dueMonth: string): string {
+  return `inv_${cardId}_${dueMonth.replace('-', '')}`;
+}
+
+export function buildRecurringOccurrenceId(recurringId: string, dueMonth: string, slot: number): string {
+  return `rec_${recurringId}_${dueMonth.replace('-', '')}_${slot}`;
+}
