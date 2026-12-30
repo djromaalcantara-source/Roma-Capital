@@ -3,6 +3,7 @@ import { Filter, Plus, Search, X } from 'lucide-react';
 import { formatDateBR, formatMonthLabel } from '../lib/dates';
 import { formatBRL } from '../lib/format';
 import { buildMonthEntries } from '../lib/ledger';
+import { LiquidGlassCapsule, type LiquidCapsuleItem } from '../components/LiquidGlassCapsule';
 import {
   KIND_LABELS,
   type Account,
@@ -107,8 +108,25 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     setStatusFilter('all');
   };
 
+  const statusItems: LiquidCapsuleItem[] = [
+    { id: 'all', label: 'Todas', tone: 'gold' },
+    { id: 'realizado', label: 'Realizado', tone: 'income' },
+    { id: 'agendado', label: 'Agendado', tone: 'neutral' },
+    { id: 'pendente', label: 'A informar', tone: 'warning' },
+  ];
+
+  const categoryItems: LiquidCapsuleItem[] = useMemo(
+    () => [
+      { id: 'all', label: 'Todas categorias', tone: 'neutral' },
+      ...categories.filter((c) => c.active).map((c) => ({ id: c.id, label: c.name, tone: 'gold' as const })),
+    ],
+    [categories]
+  );
+
+  const filterKey = `${selectedMonth}-${statusFilter}-${categoryFilter}-${kindFilter}-${sourceFilter}-${accountFilter}-${dateFrom}-${dateTo}`;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -124,11 +142,36 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
         <button
           type="button"
           onClick={onNewEntry}
-          className="min-h-[44px] px-4 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0"
+          className="liquid-glass-cta min-h-[44px] px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Novo lançamento
         </button>
+      </div>
+
+      {/* Liquid Glass sliding capsule quick filters: Status & Categories */}
+      <div className="space-y-2.5">
+        <LiquidGlassCapsule
+          items={statusItems}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          size="sm"
+          scrollable
+          ariaLabel="Filtrar por situação"
+          className="w-full sm:w-auto sm:inline-flex"
+        />
+
+        {categories.length > 0 && (
+          <LiquidGlassCapsule
+            items={categoryItems}
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            size="sm"
+            scrollable
+            ariaLabel="Filtrar por categoria"
+            className="w-full"
+          />
+        )}
       </div>
 
       {/* Search & quick filter trigger */}
@@ -140,17 +183,17 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
             placeholder="Buscar descrição, categoria, fonte ou conta..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl bg-[#111114] border border-white/[0.08] pl-10 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-[#FACC15] focus:outline-none"
+            className="w-full min-h-[44px] rounded-2xl bg-[#111114]/90 border border-white/[0.08] pl-10 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-[#FACC15] focus:outline-none"
           />
         </div>
 
         <button
           type="button"
           onClick={() => setShowFilters((v) => !v)}
-          className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
+          className={`min-h-[44px] px-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
             showFilters || activeFiltersCount > 0
-              ? 'border-[#FACC15]/50 bg-[#FACC15]/10 text-[#FACC15]'
-              : 'border-white/[0.08] bg-[#111114] text-zinc-300 hover:bg-white/[0.05]'
+              ? 'liquid-glass-cta-soft'
+              : 'liquid-glass-btn text-zinc-200'
           }`}
         >
           <Filter className="w-4 h-4" />
@@ -269,7 +312,10 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       )}
 
       {/* Chronological Ledger List */}
-      <div className="rounded-2xl bg-[#111114] border border-white/[0.08] overflow-hidden">
+      <div
+        key={filterKey}
+        className="liquid-fade-in rounded-2xl bg-[#111114] border border-white/[0.08] overflow-hidden"
+      >
         {filtered.length === 0 ? (
           <div className="p-10 text-center space-y-2">
             <p className="text-sm font-medium text-white">Nenhum lançamento encontrado</p>

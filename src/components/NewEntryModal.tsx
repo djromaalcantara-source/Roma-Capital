@@ -4,6 +4,7 @@ import { parseBRLInput } from '../lib/format';
 import { isValidCalendarDate } from '../lib/dates';
 import { createManualTransaction } from '../lib/store';
 import type { Account, Category, IncomeSource } from '../types';
+import { LiquidGlassCapsule } from './LiquidGlassCapsule';
 
 interface NewEntryModalProps {
   uid: string;
@@ -115,32 +116,19 @@ export const NewEntryModal: React.FC<NewEntryModalProps> = ({
           </button>
         </div>
 
-        {/* Interactive segmented type selector */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#17171C] mb-5">
-          {(
-            [
-              { id: 'gasto_avulso', label: 'Gasto' },
-              { id: 'ganho_avulso', label: 'Ganho' },
-              { id: 'transferencia', label: 'Transferência' },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setKind(item.id)}
-              className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                kind === item.id
-                  ? item.id === 'ganho_avulso'
-                    ? 'bg-[#22C55E]/20 text-[#4ADE80]'
-                    : item.id === 'gasto_avulso'
-                    ? 'bg-[#EF4444]/20 text-[#F87171]'
-                    : 'bg-[#FACC15]/20 text-[#FACC15]'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        {/* Liquid Glass sliding capsule type selector */}
+        <div className="mb-5">
+          <LiquidGlassCapsule
+            fullWidth
+            ariaLabel="Tipo de lançamento"
+            value={kind}
+            onChange={(id) => setKind(id as ManualKind)}
+            items={[
+              { id: 'gasto_avulso', label: 'Gasto', tone: 'expense' },
+              { id: 'ganho_avulso', label: 'Ganho', tone: 'income' },
+              { id: 'transferencia', label: 'Transferência', tone: 'gold' },
+            ]}
+          />
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
@@ -189,7 +177,7 @@ export const NewEntryModal: React.FC<NewEntryModalProps> = ({
           </div>
 
           {kind === 'transferencia' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div key="transfer-fields" className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 liquid-fade-in">
               <div>
                 <label className="block text-xs text-zinc-400 mb-1.5">Conta de origem</label>
                 <select
@@ -220,7 +208,7 @@ export const NewEntryModal: React.FC<NewEntryModalProps> = ({
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div key={kind} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 liquid-fade-in">
               <div>
                 <label className="block text-xs text-zinc-400 mb-1.5">Conta</label>
                 <select
@@ -304,7 +292,7 @@ export const NewEntryModal: React.FC<NewEntryModalProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308] disabled:opacity-60"
+              className="liquid-glass-cta min-h-[44px] flex-1 rounded-2xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Salvando...' : 'Adicionar'}
             </button>

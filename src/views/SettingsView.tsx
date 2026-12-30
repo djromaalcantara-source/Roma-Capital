@@ -169,7 +169,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="submit"
               disabled={accessBusy}
-              className="min-h-[42px] px-4 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#EAB308] disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="liquid-glass-cta min-h-[42px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               Liberar acesso
@@ -244,7 +244,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             type="button"
             disabled={busy}
             onClick={() => void handleSaveStartMonth()}
-            className="min-h-[42px] px-4 rounded-xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15] text-xs font-semibold hover:bg-[#FACC15]/20"
+            className="liquid-glass-cta-soft min-h-[42px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
           >
             Salvar mês inicial
           </button>

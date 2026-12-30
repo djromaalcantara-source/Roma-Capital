@@ -2,6 +2,26 @@ import React, { useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
 
+const SILENT_AUTH_CODES = new Set([
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+]);
+
+function getFriendlyGoogleAuthError(code: string): string {
+  switch (code) {
+    case 'auth/popup-blocked':
+      return 'O pop-up de login foi bloqueado pelo navegador. Libere pop-ups para este site e tente novamente.';
+    case 'auth/unauthorized-domain':
+      return 'Este domínio ainda não está autorizado para login com Google no Firebase.';
+    case 'auth/network-request-failed':
+      return 'Sem conexão com a internet. Verifique sua rede e tente novamente.';
+    case 'auth/operation-not-allowed':
+      return 'O login com Google não está ativado no Firebase Authentication.';
+    default:
+      return 'Não foi possível entrar com sua conta Google. Tente novamente.';
+  }
+}
+
 export const AuthGate: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -13,13 +33,10 @@ export const AuthGate: React.FC = () => {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/popup-closed-by-user') {
-        setError('Login cancelado antes da confirmação.');
-      } else if (code === 'auth/popup-blocked') {
-        setError('Permita janelas pop-up no navegador para entrar com Google.');
-      } else {
-        setError('Não foi possível entrar com sua conta Google. Tente novamente.');
+      if (SILENT_AUTH_CODES.has(code)) {
+        return;
       }
+      setError(getFriendlyGoogleAuthError(code));
     } finally {
       setLoading(false);
     }
@@ -27,13 +44,15 @@ export const AuthGate: React.FC = () => {
 
   return (
     <div className="min-h-dvh bg-[#08080A] text-[#F4F4F5] flex items-center justify-center p-6">
-      <main className="w-full max-w-sm flex flex-col items-center text-center space-y-6">
+      <main className="w-full max-w-sm flex flex-col items-center text-center space-y-6 liquid-fade-in">
         <div className="space-y-4 flex flex-col items-center">
-          <img
-            src="/roma-capital-logo.png"
-            alt="Roma Capital"
-            className="w-56 sm:w-64 h-auto object-contain select-none mix-blend-lighten"
-          />
+          <div className="liquid-glass-logo-frame rounded-[28px] px-7 py-6">
+            <img
+              src="/roma-capital-logo.png"
+              alt="Roma Capital"
+              className="w-52 sm:w-60 h-auto object-contain select-none mix-blend-lighten"
+            />
+          </div>
           <p className="text-sm text-zinc-400 leading-relaxed max-w-xs [text-wrap:balance]">
             Controle financeiro pessoal simples, previsível e em tempo real.
           </p>
@@ -43,7 +62,7 @@ export const AuthGate: React.FC = () => {
           type="button"
           onClick={() => void handleGoogleSignIn()}
           disabled={loading}
-          className="w-full min-h-[48px] flex items-center justify-center gap-3 rounded-xl bg-[#FACC15] text-[#0A0A0C] font-semibold text-sm hover:bg-[#EAB308] disabled:opacity-60 transition-colors cursor-pointer"
+          className="liquid-glass-cta w-full min-h-[48px] flex items-center justify-center gap-3 rounded-2xl font-semibold text-sm disabled:opacity-60 cursor-pointer"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -55,7 +74,10 @@ export const AuthGate: React.FC = () => {
         </button>
 
         {error && (
-          <p className="w-full text-xs text-[#F87171] bg-[#EF4444]/10 border border-[#EF4444]/25 rounded-xl px-3.5 py-2.5">
+          <p
+            role="alert"
+            className="w-full text-xs text-[#F87171] bg-[#EF4444]/10 border border-[#EF4444]/30 backdrop-blur-md rounded-2xl px-4 py-3 leading-relaxed"
+          >
             {error}
           </p>
         )}

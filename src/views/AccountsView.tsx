@@ -230,7 +230,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
           <button
             type="button"
             onClick={() => openAccountModal(null)}
-            className="min-h-[42px] px-3.5 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#EAB308] whitespace-nowrap shrink-0"
+            className="liquid-glass-cta min-h-[42px] px-3.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nova conta
@@ -297,7 +297,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
           <button
             type="button"
             onClick={() => openCardModal(null)}
-            className="min-h-[42px] px-3.5 rounded-xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#FACC15]/20 whitespace-nowrap shrink-0"
+            className="liquid-glass-cta-soft min-h-[42px] px-3.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Novo cartão
@@ -396,7 +396,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
             />
             <button
               type="submit"
-              className="min-h-[42px] px-3.5 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-xs font-semibold hover:bg-[#EAB308] whitespace-nowrap"
+              className="liquid-glass-cta min-h-[42px] px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
             >
               {editingSource ? 'Salvar' : 'Adicionar'}
             </button>
@@ -579,7 +579,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
               />
             </div>
             {error && <p className="text-xs text-[#F87171]">{error}</p>}
-            <button type="submit" className="w-full min-h-[44px] rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308]">
+            <button type="submit" className="liquid-glass-cta w-full min-h-[44px] rounded-2xl text-sm font-semibold cursor-pointer">
               Salvar conta
             </button>
           </form>
@@ -662,7 +662,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
               ))}
             </div>
             {error && <p className="text-xs text-[#F87171]">{error}</p>}
-            <button type="submit" className="w-full min-h-[44px] rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308]">
+            <button type="submit" className="liquid-glass-cta w-full min-h-[44px] rounded-2xl text-sm font-semibold cursor-pointer">
               Salvar cartão
             </button>
           </form>
@@ -704,7 +704,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
               ))}
             </div>
             {error && <p className="text-xs text-[#F87171]">{error}</p>}
-            <button type="submit" className="w-full min-h-[44px] rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308]">
+            <button type="submit" className="liquid-glass-cta w-full min-h-[44px] rounded-2xl text-sm font-semibold cursor-pointer">
               Salvar categoria
             </button>
           </form>
@@ -763,7 +763,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({
               className="w-full rounded-xl bg-[#17171C] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:border-[#FACC15] focus:outline-none resize-none"
             />
             {error && <p className="text-xs text-[#F87171]">{error}</p>}
-            <button type="submit" className="w-full min-h-[44px] rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308]">
+            <button type="submit" className="liquid-glass-cta w-full min-h-[44px] rounded-2xl text-sm font-semibold cursor-pointer">
               Salvar meta
             </button>
           </form>

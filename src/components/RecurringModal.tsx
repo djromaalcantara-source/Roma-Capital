@@ -9,6 +9,7 @@ import type {
   RecurringKind,
   RecurringRule,
 } from '../types';
+import { LiquidGlassCapsule } from './LiquidGlassCapsule';
 
 interface RecurringModalProps {
   uid: string;
@@ -350,32 +351,20 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
           </div>
 
           {editingRule && effectiveMonth > editingRule.startMonth && (
-            <div className="rounded-xl bg-[#17171C] border border-white/[0.08] p-3 space-y-2">
+            <div className="rounded-2xl bg-[#17171C]/80 border border-white/[0.08] p-3 space-y-2.5">
               <p className="text-xs font-medium text-white">Onde aplicar a alteração?</p>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <button
-                  type="button"
-                  onClick={() => setApplyMode('from_month')}
-                  className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium border px-3 transition-colors ${
-                    applyMode === 'from_month'
-                      ? 'border-[#FACC15] bg-[#FACC15]/15 text-[#FACC15]'
-                      : 'border-white/[0.08] text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Deste mês ({effectiveMonth}) e futuras
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setApplyMode('all')}
-                  className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium border px-3 transition-colors ${
-                    applyMode === 'all'
-                      ? 'border-[#FACC15] bg-[#FACC15]/15 text-[#FACC15]'
-                      : 'border-white/[0.08] text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Toda a regra (desde {editingRule.startMonth})
-                </button>
-              </div>
+              <LiquidGlassCapsule
+                fullWidth
+                size="sm"
+                tone="gold"
+                ariaLabel="Escopo da alteração"
+                value={applyMode}
+                onChange={(id) => setApplyMode(id as 'all' | 'from_month')}
+                items={[
+                  { id: 'from_month', label: `De ${effectiveMonth} em diante` },
+                  { id: 'all', label: `Desde ${editingRule.startMonth}` },
+                ]}
+              />
             </div>
           )}
 
@@ -403,7 +392,7 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308] disabled:opacity-60"
+              className="liquid-glass-cta min-h-[44px] flex-1 rounded-2xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Salvando...' : 'Salvar'}
             </button>

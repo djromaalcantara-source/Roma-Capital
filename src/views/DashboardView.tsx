@@ -100,7 +100,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectEntry(alert.entry)}
-                className="min-h-[40px] px-4 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-xs font-semibold hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0"
+                className="liquid-glass-cta min-h-[40px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {alert.entry.isPendingValue ? 'Informar valor' : 'Ver detalhes'}
               </button>
@@ -177,7 +177,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={onNewEntry}
-              className="min-h-[42px] px-4 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0"
+              className="liquid-glass-cta min-h-[42px] px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Lançamento

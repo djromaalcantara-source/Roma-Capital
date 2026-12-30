@@ -21,6 +21,7 @@ import { formatMonthLabel, formatMonthShortOnly } from '../lib/dates';
 import { exportMonthCSV, exportMonthExcel, generateMonthPDF } from '../lib/exports';
 import { formatBRL } from '../lib/format';
 import { computeAnnualSummary, type AccountBalanceInfo, type CardMetrics, type MonthSummary } from '../lib/ledger';
+import { LiquidGlassCapsule } from '../components/LiquidGlassCapsule';
 import type { Account, AppDataSnapshot, Category, IncomeSource } from '../types';
 
 interface ReportsViewProps {
@@ -54,6 +55,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 }) => {
   const initialYear = Number(selectedMonth.slice(0, 4)) || 2027;
   const [year, setYear] = useState(initialYear);
+  const [reportView, setReportView] = useState<'tudo' | 'exportacoes' | 'anual'>('tudo');
 
   const annualRows = useMemo(() => computeAnnualSummary(data, year, today), [data, year, today]);
 
@@ -111,6 +113,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             Mês selecionado: {formatMonthLabel(summary.month)}
           </p>
         </div>
+
+        <LiquidGlassCapsule
+          size="sm"
+          tone="gold"
+          ariaLabel="Visualização de relatórios"
+          value={reportView}
+          onChange={(id) => setReportView(id as 'tudo' | 'exportacoes' | 'anual')}
+          items={[
+            { id: 'tudo', label: 'Visão completa' },
+            { id: 'exportacoes', label: 'Exportações' },
+            { id: 'anual', label: 'Anual' },
+          ]}
+        />
       </div>
 
       {/* Incomplete notice */}
@@ -125,12 +140,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         </div>
       )}
 
+      <div key={`${reportView}-${year}`} className="liquid-fade-in space-y-6">
       {/* Export cards */}
+      {(reportView === 'tudo' || reportView === 'exportacoes') && (
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button
           type="button"
           onClick={handlePDF}
-          className="rounded-2xl bg-[#FACC15] text-[#0A0A0C] p-5 text-left hover:bg-[#EAB308] transition-colors flex flex-col justify-between gap-4 cursor-pointer"
+          className="liquid-glass-cta rounded-2xl p-5 text-left flex flex-col justify-between gap-4 cursor-pointer"
         >
           <FileText className="w-6 h-6" />
           <div>
@@ -169,8 +186,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </div>
         </button>
       </section>
+      )}
 
       {/* Annual chart */}
+      {(reportView === 'tudo' || reportView === 'anual') && (
+      <>
       <section className="rounded-2xl bg-[#111114] border border-white/[0.08] p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -293,6 +313,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </table>
         </div>
       </section>
+      </>
+      )}
+      </div>
     </div>
   );
 };

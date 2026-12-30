@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CreditCard, Pause, Play, Plus, StopCircle, Edit3 } from 'lucide-react';
+import { LiquidGlassCapsule } from '../components/LiquidGlassCapsule';
 import { formatDateBR, formatMonthLabel } from '../lib/dates';
 import { formatBRL } from '../lib/format';
 import { endRecurringRule, pauseRecurringRule, resumeRecurringRule } from '../lib/store';
@@ -48,33 +49,43 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
     entriesByRecurringId.set(e.recurringId, list);
   }
 
+  const [groupFilter, setGroupFilter] = useState<'all' | 'ganho_fixo' | 'aporte_fixo' | 'gasto_fixo_conhecido' | 'gasto_fixo_variavel' | 'fatura_cartao'>('all');
+
   const groups = [
     {
+      id: 'ganho_fixo' as const,
       title: 'Ganhos fixos',
       items: recurrings.filter((r) => r.kind === 'ganho_fixo'),
       accent: 'text-[#4ADE80]',
     },
     {
+      id: 'aporte_fixo' as const,
       title: 'Aportes fixos de investimentos',
       items: recurrings.filter((r) => r.kind === 'aporte_fixo'),
       accent: 'text-[#FDE047]',
     },
     {
+      id: 'gasto_fixo_conhecido' as const,
       title: 'Gastos fixos conhecidos',
       items: recurrings.filter((r) => r.kind === 'gasto_fixo_conhecido'),
       accent: 'text-[#F87171]',
     },
     {
+      id: 'gasto_fixo_variavel' as const,
       title: 'Gastos fixos variáveis',
       items: recurrings.filter((r) => r.kind === 'gasto_fixo_variavel'),
       accent: 'text-[#F59E0B]',
     },
     {
+      id: 'fatura_cartao' as const,
       title: 'Faturas automáticas de cartões',
       items: recurrings.filter((r) => r.kind === 'fatura_cartao'),
       accent: 'text-[#FACC15]',
     },
   ];
+
+  const visibleGroups =
+    groupFilter === 'all' ? groups : groups.filter((g) => g.id === groupFilter);
 
   const handlePauseToggle = async (rule: RecurringRule) => {
     if (rule.paused) {
@@ -104,14 +115,36 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         <button
           type="button"
           onClick={onNewRecurring}
-          className="min-h-[44px] px-4 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0"
+          className="liquid-glass-cta min-h-[44px] px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Novo fixo
         </button>
       </div>
 
-      {groups.map((group) => (
+      <LiquidGlassCapsule
+        size="sm"
+        scrollable
+        ariaLabel="Filtrar grupos de lançamentos fixos"
+        value={groupFilter}
+        onChange={(id) =>
+          setGroupFilter(
+            id as 'all' | 'ganho_fixo' | 'aporte_fixo' | 'gasto_fixo_conhecido' | 'gasto_fixo_variavel' | 'fatura_cartao'
+          )
+        }
+        items={[
+          { id: 'all', label: 'Todos', tone: 'gold' },
+          { id: 'ganho_fixo', label: 'Ganhos', tone: 'income' },
+          { id: 'aporte_fixo', label: 'Aportes', tone: 'gold' },
+          { id: 'gasto_fixo_conhecido', label: 'Fixos', tone: 'expense' },
+          { id: 'gasto_fixo_variavel', label: 'Variáveis', tone: 'warning' },
+          { id: 'fatura_cartao', label: 'Cartões', tone: 'gold' },
+        ]}
+        className="w-full sm:w-auto sm:inline-flex"
+      />
+
+      <div key={groupFilter} className="liquid-fade-in space-y-6">
+      {visibleGroups.map((group) => (
         <section key={group.title} className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-display font-bold text-white">
@@ -191,7 +224,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectEntry(primaryOcc)}
-                          className="min-h-[38px] px-3 rounded-xl bg-[#FACC15]/15 border border-[#FACC15]/35 text-[#FACC15] text-xs font-semibold hover:bg-[#FACC15]/25 transition-colors whitespace-nowrap"
+                          className="liquid-glass-cta-soft min-h-[38px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
                         >
                           {primaryOcc.isPendingValue ? 'Informar valor' : 'Corrigir valor'}
                         </button>
@@ -236,6 +269,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
           )}
         </section>
       ))}
+      </div>
     </div>
   );
 };

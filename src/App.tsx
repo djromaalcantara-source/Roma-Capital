@@ -17,16 +17,19 @@ import { AccessDeniedGate } from './components/AccessDeniedGate';
 import { AuthGate } from './components/AuthGate';
 import { BrandLogo } from './components/BrandLogo';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LiquidGlassCapsule, useLiquidGlassCapsule, type LiquidCapsuleItem } from './components/LiquidGlassCapsule';
 import { NewEntryModal } from './components/NewEntryModal';
 import { OccurrenceModal } from './components/OccurrenceModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RecurringModal } from './components/RecurringModal';
 import { checkUserAuthorized } from './lib/access';
 import {
+  formatMonthKey,
   formatMonthLabel,
+  formatMonthShortOnly,
   getCurrentMonthFortaleza,
   getTodayFortaleza,
-  nextMonth,
+  parseMonth,
   prevMonth,
 } from './lib/dates';
 import { auth, db, handleFirestoreError, OperationType, testConnection } from './lib/firebase';
@@ -254,6 +257,35 @@ function RomaCapitalShell() {
     [dataSnapshot, selectedMonth, today]
   );
 
+  // Dual-edge spring capsules for sidebar (vertical) and mobile dock (horizontal)
+  const sidebarCapsule = useLiquidGlassCapsule({
+    activeId: tab,
+    orientation: 'vertical',
+  });
+  const mobileCapsule = useLiquidGlassCapsule({
+    activeId: tab,
+    orientation: 'horizontal',
+  });
+
+  const { year: selectedYear, month: selectedMonthNum } = parseMonth(selectedMonth);
+  const monthCapsuleItems: LiquidCapsuleItem[] = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        const ym = formatMonthKey(selectedYear, m);
+        return {
+          id: ym,
+          label: formatMonthShortOnly(m),
+          ariaLabel: formatMonthLabel(ym),
+        };
+      }),
+    [selectedYear]
+  );
+
+  const shiftSelectedYear = (delta: number) => {
+    setSelectedMonth(formatMonthKey(selectedYear + delta, selectedMonthNum));
+  };
+
   if (!authReady || initializingSeed) {
     return (
       <div className="min-h-dvh bg-[#08080A] text-[#F4F4F5] flex flex-col items-center justify-center gap-4">
@@ -289,8 +321,8 @@ function RomaCapitalShell() {
   return (
     <div className="min-h-dvh bg-[#08080A] text-[#F4F4F5] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[#0D0D10] border-r border-white/[0.06] p-5 justify-between z-30">
-        <div className="space-y-8">
+      <aside className="liquid-glass-sidebar hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 p-5 justify-between z-30">
+        <div className="space-y-7">
           <div className="px-1">
             <BrandLogo />
           </div>
@@ -298,31 +330,45 @@ function RomaCapitalShell() {
           <button
             type="button"
             onClick={() => setNewEntryOpen(true)}
-            className="w-full min-h-[44px] rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#EAB308] transition-colors cursor-pointer"
+            className="liquid-glass-cta w-full min-h-[44px] rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Novo lançamento
           </button>
 
-          <nav className="space-y-1">
+          <nav
+            ref={sidebarCapsule.containerRef}
+            aria-label="Menu principal"
+            className="relative space-y-1"
+          >
+            <div
+              ref={sidebarCapsule.capsuleRef}
+              aria-hidden="true"
+              className="liquid-glass-capsule liquid-glass-capsule-gold top-0 left-0 opacity-0 !rounded-2xl"
+            />
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
+                  ref={sidebarCapsule.registerItem(item.id)}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? 'bg-[#FACC15]/12 text-[#FACC15]'
-                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+                  className={`relative z-10 w-full min-h-[46px] px-2.5 rounded-2xl flex items-center gap-3 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    active ? 'text-[#FDE047]' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <span
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                      active ? 'liquid-glass-icon-active text-[#FDE047]' : 'liquid-glass-icon text-zinc-300'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </span>
                   <span>{item.label}</span>
                   {item.id === 'fixos' && summary.pendingCount > 0 && (
-                    <span className="ml-auto text-[11px] font-mono font-semibold text-[#F59E0B]">
+                    <span className="ml-auto mr-1 text-[11px] font-mono font-semibold text-[#F59E0B] tabular-nums">
                       {summary.pendingCount}
                     </span>
                   )}
@@ -332,18 +378,24 @@ function RomaCapitalShell() {
           </nav>
         </div>
 
-        <div className="space-y-3 pt-4 border-t border-white/[0.06]">
+        <div className="space-y-3 pt-4 border-t border-white/[0.08]">
           <PWAInstallButton variant="sidebar" />
           <button
             type="button"
             onClick={() => setTab('ajustes')}
-            className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`w-full min-h-[46px] px-2.5 rounded-2xl flex items-center gap-3 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
               tab === 'ajustes'
-                ? 'bg-[#FACC15]/12 text-[#FACC15]'
+                ? 'liquid-glass-capsule-gold text-[#FDE047]'
                 : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
             }`}
           >
-            <Settings className="w-4 h-4 shrink-0" />
+            <span
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                tab === 'ajustes' ? 'liquid-glass-icon-active text-[#FDE047]' : 'liquid-glass-icon text-zinc-300'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+            </span>
             <span>Ajustes</span>
           </button>
         </div>
@@ -352,55 +404,78 @@ function RomaCapitalShell() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Compact sticky top header (<= 56px on mobile) */}
-        <header className="sticky top-0 z-20 h-14 bg-[#08080A]/90 backdrop-blur-md border-b border-white/[0.06] px-4 lg:px-8 flex items-center justify-between gap-4 pt-safe">
+        <header className="liquid-glass-bar sticky top-0 z-20 h-14 border-b border-white/[0.08] px-4 lg:px-8 flex items-center justify-between gap-3 pt-safe">
           <div className="lg:hidden">
             <BrandLogo compact />
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 text-xs text-zinc-400">
-            <span className="font-medium text-white">
+          <div className="hidden lg:flex items-center gap-2.5 text-sm">
+            <span className="font-display font-bold text-white tracking-tight">
               {tab === 'ajustes' ? 'Ajustes' : navItems.find((n) => n.id === tab)?.label}
             </span>
+            {tab !== 'ajustes' && (
+              <span className="text-xs text-zinc-400 tabular-nums">
+                · {formatMonthLabel(selectedMonth)}
+              </span>
+            )}
           </div>
 
-          {/* Month switcher */}
-          <div className="flex items-center gap-1 bg-[#111114] border border-white/[0.08] rounded-xl p-0.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Compact year switcher */}
+            <div className="liquid-glass-track flex items-center gap-0.5 rounded-full p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => shiftSelectedYear(-1)}
+                aria-label="Ano anterior"
+                className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="px-2 text-xs font-mono font-semibold text-white whitespace-nowrap tabular-nums">
+                {selectedYear}
+              </span>
+              <button
+                type="button"
+                onClick={() => shiftSelectedYear(1)}
+                aria-label="Próximo ano"
+                className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => setSelectedMonth((m) => prevMonth(m))}
-              aria-label="Mês anterior"
-              className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+              onClick={() => setTab('ajustes')}
+              aria-label="Abrir ajustes"
+              className={`lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl transition-colors shrink-0 cursor-pointer ${
+                tab === 'ajustes'
+                  ? 'liquid-glass-icon-active text-[#FDE047]'
+                  : 'liquid-glass-icon text-zinc-200 hover:text-white'
+              }`}
             >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="px-2 text-xs font-medium text-white whitespace-nowrap tabular-nums">
-              {formatMonthLabel(selectedMonth)}
-            </span>
-            <button
-              type="button"
-              onClick={() => setSelectedMonth((m) => nextMonth(m))}
-              aria-label="Próximo mês"
-              className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.06]"
-            >
-              <ChevronRight className="w-4 h-4" />
+              <Settings className="w-[18px] h-[18px]" />
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setTab('ajustes')}
-            aria-label="Abrir ajustes"
-            className={`lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl transition-colors shrink-0 ${
-              tab === 'ajustes'
-                ? 'bg-[#FACC15]/15 text-[#FACC15]'
-                : 'text-zinc-300 hover:text-white hover:bg-white/[0.06]'
-            }`}
-          >
-            <Settings className="w-5 h-5" />
-          </button>
         </header>
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-12">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 pb-28 lg:pb-12 space-y-5">
+          {/* Liquid Glass sliding month bar */}
+          {tab !== 'ajustes' && (
+            <LiquidGlassCapsule
+              items={monthCapsuleItems}
+              value={selectedMonth}
+              onChange={setSelectedMonth}
+              tone="gold"
+              size="sm"
+              scrollable
+              ariaLabel="Selecionar mês"
+              className="w-full"
+              itemClassName="flex-1 justify-center min-w-[54px] tabular-nums"
+            />
+          )}
+
+          <div key={`${tab}-${tab === 'ajustes' ? 'fixed' : selectedMonth}`} className="liquid-fade-in">
           {tab === 'inicio' && (
             <DashboardView
               summary={summary}
@@ -490,33 +565,51 @@ function RomaCapitalShell() {
               onToast={showToast}
             />
           )}
+          </div>
         </main>
       </div>
 
       {/* Mobile Bottom Tab Bar (5 tabs matching prompt verbatim) */}
       <nav
         aria-label="Navegação principal"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0D0D10]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5 items-center pb-safe"
+        className="liquid-glass-dock lg:hidden fixed bottom-0 inset-x-0 z-30 pb-safe px-1.5 pt-1.5"
       >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`min-h-[56px] flex flex-col items-center justify-center gap-1 transition-colors ${
-                active ? 'text-[#FACC15]' : 'text-zinc-500 hover:text-zinc-300'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium tracking-tight truncate max-w-full px-1">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
+        <div
+          ref={mobileCapsule.containerRef}
+          className="relative grid grid-cols-5 items-center"
+        >
+          <div
+            ref={mobileCapsule.capsuleRef}
+            aria-hidden="true"
+            className="liquid-glass-capsule liquid-glass-capsule-gold top-0 left-0 opacity-0 !rounded-2xl"
+          />
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                ref={mobileCapsule.registerItem(item.id)}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`relative z-10 min-h-[58px] py-1.5 flex flex-col items-center justify-center gap-1 rounded-2xl transition-colors cursor-pointer ${
+                  active ? 'text-[#FDE047]' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <span
+                  className={`w-8 h-7 rounded-xl flex items-center justify-center ${
+                    active ? 'liquid-glass-icon-active text-[#FDE047]' : 'liquid-glass-icon text-zinc-400'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span className="text-[10px] font-semibold tracking-tight truncate max-w-full px-1">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Modals */}

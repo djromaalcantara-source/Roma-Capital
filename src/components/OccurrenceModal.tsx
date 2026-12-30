@@ -352,7 +352,7 @@ export const OccurrenceModal: React.FC<OccurrenceModalProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#FACC15] text-[#0A0A0C] text-sm font-semibold hover:bg-[#EAB308] disabled:opacity-60 transition-colors"
+              className="liquid-glass-cta min-h-[44px] flex-1 rounded-2xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Salvando...' : isVariable && !entry.hasAmount && amountInput.trim() ? 'Informar valor' : 'Salvar'}
             </button>
