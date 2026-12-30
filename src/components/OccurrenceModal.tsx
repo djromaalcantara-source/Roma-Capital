@@ -124,8 +124,15 @@ export const OccurrenceModal: React.FC<OccurrenceModalProps> = ({
           : 'Lançamento atualizado.'
       );
       onClose();
-    } catch {
-      setError('Não foi possível salvar. Tente novamente.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
+        setError('Sem permissão para salvar no banco de dados. Saia e entre novamente com sua conta Google.');
+      } else if (msg.toLowerCase().includes('offline') || msg.toLowerCase().includes('network')) {
+        setError('Sem conexão com a internet. Verifique sua rede e tente novamente.');
+      } else {
+        setError('Não foi possível salvar. Tente novamente.');
+      }
     } finally {
       setSaving(false);
     }
@@ -138,8 +145,13 @@ export const OccurrenceModal: React.FC<OccurrenceModalProps> = ({
       await deleteOccurrence(uid, entry);
       onSaved?.('Ocorrência excluída.');
       onClose();
-    } catch {
-      setError('Erro ao excluir ocorrência.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
+        setError('Sem permissão para excluir no banco de dados. Saia e entre novamente.');
+      } else {
+        setError('Erro ao excluir ocorrência.');
+      }
     } finally {
       setSaving(false);
     }

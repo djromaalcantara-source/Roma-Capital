@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { parseBRLInput } from '../lib/format';
 import { isValidCalendarDate } from '../lib/dates';
@@ -40,6 +40,21 @@ export const NewEntryModal: React.FC<NewEntryModalProps> = ({
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const actAcc = accounts.filter((a) => a.active);
+    const actCat = categories.filter((c) => c.active && c.id !== 'cat_cartoes');
+    const actSrc = sources.filter((s) => s.active);
+    setDate((prev) => prev || defaultDate);
+    setAccountId((prev) => (actAcc.some((a) => a.id === prev) ? prev : actAcc[0]?.id || ''));
+    setToAccountId((prev) =>
+      actAcc.some((a) => a.id === prev) ? prev : actAcc[1]?.id || actAcc[0]?.id || ''
+    );
+    setCategoryId((prev) => (actCat.some((c) => c.id === prev) ? prev : actCat[0]?.id || ''));
+    setSourceId((prev) => (actSrc.some((s) => s.id === prev) ? prev : actSrc[0]?.id || ''));
+    setError('');
+  }, [open, defaultDate, accounts, categories, sources]);
 
   if (!open) return null;
 

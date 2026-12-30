@@ -77,6 +77,7 @@ function RomaCapitalShell() {
   const [tab, setTab] = useState<AppTab>('inicio');
   const [selectedMonth, setSelectedMonth] = useState<string>(defaultMonth);
   const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [hasHostingBadge, setHasHostingBadge] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   // Firestore real-time state
@@ -117,6 +118,28 @@ function RomaCapitalShell() {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
+  }, []);
+
+  // Detect floating Netlify badge/drawer so mobile bottom navigation never gets covered
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const isNetlifyHost = /(^|\.)netlify\.(app|com|live)$/i.test(window.location.hostname);
+
+    const checkBadge = () => {
+      if (isNetlifyHost) {
+        setHasHostingBadge(true);
+        return;
+      }
+      const badgeEl = document.querySelector(
+        '[data-netlify-deploy-id], #netlify-drawer, netlify-drawer, iframe[title*="netlify" i], iframe[src*="netlify" i], body > a[href*="netlify.com"]'
+      );
+      setHasHostingBadge(Boolean(badgeEl));
+    };
+
+    checkBadge();
+    const observer = new MutationObserver(checkBadge);
+    observer.observe(document.body, { childList: true });
+    return () => observer.disconnect();
   }, []);
 
   // Boot connectivity check + Auth subscription
@@ -403,8 +426,9 @@ function RomaCapitalShell() {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Compact sticky top header (<= 56px on mobile) */}
-        <header className="liquid-glass-bar sticky top-0 z-20 h-14 border-b border-white/[0.08] px-4 lg:px-8 flex items-center justify-between gap-3 pt-safe">
+        {/* Compact sticky top header: pt-safe sits ABOVE the 56px content row so logo & year never clip */}
+        <header className="liquid-glass-bar sticky top-0 z-20 border-b border-white/[0.1] pt-safe">
+          <div className="h-14 px-4 lg:px-8 flex items-center justify-between gap-3">
           <div className="lg:hidden">
             <BrandLogo compact />
           </div>
@@ -457,9 +481,14 @@ function RomaCapitalShell() {
               <Settings className="w-[18px] h-[18px]" />
             </button>
           </div>
+          </div>
         </header>
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 pb-28 lg:pb-12 space-y-5">
+        <main
+          className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:pb-12 space-y-5 ${
+            hasHostingBadge ? 'pb-44' : 'pb-28'
+          }`}
+        >
           {/* Liquid Glass sliding month bar */}
           {tab !== 'ajustes' && (
             <LiquidGlassCapsule
@@ -572,7 +601,11 @@ function RomaCapitalShell() {
       {/* Mobile Bottom Tab Bar (5 tabs matching prompt verbatim) */}
       <nav
         aria-label="Navegação principal"
-        className="liquid-glass-dock lg:hidden fixed bottom-0 inset-x-0 z-30 pb-safe px-1.5 pt-1.5"
+        className={`liquid-glass-dock lg:hidden fixed z-30 px-1.5 pt-1.5 ${
+          hasHostingBadge
+            ? 'inset-x-2 bottom-[calc(max(env(safe-area-inset-bottom),0.5rem)+3.5rem)] pb-1.5 rounded-2xl border border-white/[0.14]'
+            : 'inset-x-0 bottom-0 pb-safe'
+        }`}
       >
         <div
           ref={mobileCapsule.containerRef}
@@ -649,7 +682,11 @@ function RomaCapitalShell() {
 
       {/* Offline indicator */}
       {!isOnline && (
-        <div className="fixed bottom-20 lg:bottom-6 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#F59E0B] px-3.5 py-2 text-xs font-semibold text-[#0A0A0C]">
+        <div
+          className={`fixed lg:bottom-6 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#F59E0B] px-3.5 py-2 text-xs font-semibold text-[#0A0A0C] ${
+            hasHostingBadge ? 'bottom-36' : 'bottom-20'
+          }`}
+        >
           <WifiOff className="w-4 h-4" />
           Sem conexão — exibindo dados em cache
         </div>
@@ -657,7 +694,11 @@ function RomaCapitalShell() {
 
       {/* Toast feedback */}
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 z-40 max-w-xs rounded-xl bg-[#17171C] border border-[#FACC15]/40 px-4 py-3 text-xs font-medium text-white shadow-xl">
+        <div
+          className={`fixed lg:bottom-6 right-4 z-40 max-w-xs rounded-xl bg-[#17171C] border border-[#FACC15]/40 px-4 py-3 text-xs font-medium text-white shadow-xl ${
+            hasHostingBadge ? 'bottom-36' : 'bottom-20'
+          }`}
+        >
           {toast}
         </div>
       )}

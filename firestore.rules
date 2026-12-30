@@ -320,7 +320,7 @@ service cloud.firestore {
       // /users/{userId}/accounts/{accountId}
       // -----------------------------------------------------------------------
       match /accounts/{accountId} {
-        allow get: if isValidId(userId) && isValidId(accountId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(accountId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
@@ -350,7 +350,7 @@ service cloud.firestore {
       // /users/{userId}/cards/{cardId}
       // -----------------------------------------------------------------------
       match /cards/{cardId} {
-        allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
@@ -380,7 +380,7 @@ service cloud.firestore {
       // /users/{userId}/sources/{sourceId}
       // -----------------------------------------------------------------------
       match /sources/{sourceId} {
-        allow get: if isValidId(userId) && isValidId(sourceId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(sourceId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
@@ -410,7 +410,7 @@ service cloud.firestore {
       // /users/{userId}/categories/{categoryId}
       // -----------------------------------------------------------------------
       match /categories/{categoryId} {
-        allow get: if isValidId(userId) && isValidId(categoryId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(categoryId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
@@ -440,7 +440,7 @@ service cloud.firestore {
       // /users/{userId}/goals/{goalId}
       // -----------------------------------------------------------------------
       match /goals/{goalId} {
-        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
@@ -470,7 +470,7 @@ service cloud.firestore {
       // /users/{userId}/recurrings/{recurringId}
       // -----------------------------------------------------------------------
       match /recurrings/{recurringId} {
-        allow get: if isValidId(userId) && isValidId(recurringId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(recurringId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
@@ -500,7 +500,7 @@ service cloud.firestore {
       // /users/{userId}/transactions/{transactionId}
       // -----------------------------------------------------------------------
       match /transactions/{transactionId} {
-        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
 
         allow create: if isOwner(userId)
